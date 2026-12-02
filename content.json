@@ -3,7 +3,7 @@
     "siteIcon": "/images/site-icon.png",
     "coverImage": "",
     "heroLogo": "/images/southern-star-festival-poster-social-1080x1350.jpeg",
-    "heroAnimation": "flipIn",
+    "heroAnimation": "fadeUp",
     "typography": {
       "titleFont": "Lobster",
       "titleSize": 100,
@@ -40,7 +40,7 @@
       "sunset3": "#4AC1DB",
       "heroOverlayTop": "rgba(54,43,70,0.38)"
     },
-    "heroAnimationSeconds": 1.4,
+    "heroAnimationSeconds": 1.5,
     "shareImage": "/images/southern-star-logo.png",
     "seo": {
       "siteUrl": "https://www.southernstarfestival.com",
@@ -178,7 +178,7 @@
         "label": "Vendors"
       },
       {
-        "value": "1",
+        "value": "2",
         "label": "Stages"
       },
       {
