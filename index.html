@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Southern Star Festival — Texas Music &amp; BBQ Cookout</title>
-<meta name="description" content="Southern Star Festival — Texas Music & BBQ Cookout at Southern Star Farms in Maxwell, TX.">
+<title>Southern Star Festival 2027 | Texas Music &amp; BBQ Cookout in Maxwell, TX</title>
+<meta name="description" content="Texas music &amp; BBQ cookout on Sat, May 8, 2027 at Southern Star Farms in Maxwell, TX. Silverada, Chaparelle, Nether Hour, Los Texmaniacs &amp; more. Get tickets!">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Southern Star Festival — Texas Music &amp; BBQ Cookout">
-<meta property="og:description" content="Texas Music & BBQ Cookout at Southern Star Farms in Maxwell, TX.">
+<meta property="og:title" content="Southern Star Festival 2027 | Texas Music &amp; BBQ Cookout in Maxwell, TX">
+<meta property="og:description" content="Texas music &amp; BBQ cookout on Sat, May 8, 2027 at Southern Star Farms in Maxwell, TX. Silverada, Chaparelle, Nether Hour, Los Texmaniacs &amp; more. Get tickets!">
 <meta property="og:image" content="https://www.southernstarfestival.com/images/southern-star-logo.png">
 <meta property="og:url" content="https://www.southernstarfestival.com/">
 <meta property="og:site_name" content="Southern Star Festival">
 <meta property="og:image:alt" content="Southern Star Festival logo">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Southern Star Festival — Texas Music &amp; BBQ Cookout">
-<meta name="twitter:description" content="Texas Music & BBQ Cookout at Southern Star Farms in Maxwell, TX.">
+<meta name="twitter:title" content="Southern Star Festival 2027 | Texas Music &amp; BBQ Cookout in Maxwell, TX">
+<meta name="twitter:description" content="Texas music &amp; BBQ cookout on Sat, May 8, 2027 at Southern Star Farms in Maxwell, TX. Silverada, Chaparelle, Nether Hour, Los Texmaniacs &amp; more. Get tickets!">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#e7b854">
 <!-- Canonical = "the official address of this page". The page updates this automatically to the
@@ -484,9 +484,10 @@
     wrap.innerHTML = groups.map(g => {
       const cards = g.rows.map(i => {
         const l = lineupItems[i];
-        const inner = `<span class="ph">${STAR_SVG}</span>${l.image ? `<img src="${esc(l.image)}" alt="" loading="lazy" decoding="async">` : ''}`
+        const inner = `<span class="ph">${STAR_SVG}</span>${l.image ? `<img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy" decoding="async">` : ''}`
           + `${l.spotify ? `<span class="play">${PLAY_SVG}</span>` : ''}<span class="shade"></span>`
-          + `<span class="meta">${l.time ? `<span class="time">${esc(l.time)}</span>` : ''}<span class="nm">${esc(l.name)}</span></span>`;
+          + `<span class="meta">${l.time ? `<span class="time">${esc(l.time)}</span>` : ''}<span class="nm">${esc(l.name)}</span></span>`
+          + (l.note ? `<span class="sr-only">${esc(l.note)}</span>` : '');
         return l.tba
           ? `<div class="artist-card tba" data-i="${i}">${inner}</div>`
           : `<button type="button" class="artist-card" data-i="${i}" aria-haspopup="dialog" aria-label="${esc(l.name + (l.time ? ', ' + l.time : '') + '. Open artist details')}">${inner}</button>`;
@@ -523,11 +524,13 @@
         player.appendChild(f);
         const a = document.createElement('a'); a.className = 'am-open'; a.target = '_blank'; a.rel = 'noopener';
         a.href = 'https://open.spotify.com/artist/' + l.spotify; a.textContent = 'Open in Spotify ↗';
+        a.addEventListener('click', () => pixel('trackCustom', 'SpotifyClick', { artist: l.name }));
         player.appendChild(a);
       }else{
         const p = document.createElement('p'); p.className = 'am-soon'; p.textContent = 'Listen links coming soon.';
         player.appendChild(p);
       }
+      pixel('track', 'ViewContent', { content_name: l.name, content_category: 'Artist' });
       if(typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
       document.documentElement.style.overflow = 'hidden';
       $('amClose').focus({ preventScroll: true });
@@ -741,11 +744,36 @@
     // Count the important clicks so Meta can show which ads lead to ticket interest
     document.addEventListener('click', function(ev){
       const a = ev.target.closest && ev.target.closest('a');
-      if(!a || !window.fbq) return;
-      if(a.id === 'buyButton' || a.closest('.ticket-card')) fbq('track', 'InitiateCheckout');
-      else if(a.closest('.contact-card') || /^mailto:/i.test(a.getAttribute('href') || '')) fbq('track', 'Lead');
+      if(!a) return;
+      const href = a.getAttribute('href') || '';
+      const card = a.closest('.ticket-card');
+      if(a.id === 'buyButton' || card){
+        const tn = card && card.querySelector('.ticket-name');
+        pixel('trackCustom', 'TicketButtonClick', { ticket: tn ? tn.textContent.trim() : 'Get Tickets', placement: card ? 'ticket card' : 'buy section' });
+      }
+      else if(/\.pdf([?#]|$)/i.test(href)) pixel('track', 'Lead', { content_name: (a.textContent || '').trim() || 'PDF download' });
+      else if(a.closest('.contact-card') || /^mailto:/i.test(href)) pixel('track', 'Lead', { content_name: 'Contact' });
+      else if(/maps\.google|google\.[a-z.]+\/maps|maps\.apple/i.test(href) || /directions/i.test(a.textContent || '')) pixel('track', 'FindLocation');
+      else if(a.closest('.social-links')) pixel('trackCustom', 'SocialClick', { network: a.getAttribute('aria-label') || (a.textContent || '').trim() });
     });
+    // How far people scroll (fires once at 50% and once at 90%)
+    const depthsSent = {};
+    window.addEventListener('scroll', function(){
+      const doc = document.documentElement, max = doc.scrollHeight - innerHeight;
+      if(max <= 0) return;
+      const pct = (scrollY / max) * 100;
+      [50, 90].forEach(d => { if(pct >= d && !depthsSent[d]){ depthsSent[d] = true; pixel('trackCustom', 'ScrollDepth', { percent: d }); } });
+    }, { passive: true });
   }
+  // Send an event to Meta only when the Pixel is switched on (an ID is entered in admin)
+  function pixel(){ try { if(trackingStarted && window.fbq) window.fbq.apply(null, arguments); } catch(e){} }
+  // Universe's pop-up checkout reports "viewed tickets", "added tickets" and "purchase" through this
+  // event. Passing it to the Pixel is what makes ticket SALES show up in Meta (Universe's own instructions).
+  document.addEventListener('unii:tracking:metapixel', function(data){
+    const d = data && data.detail;
+    if(!d || !trackingStarted || !window.fbq) return;
+    try { window.fbq(d.command, d.sendTo, d.target, d.options, { eventID: d.eventId }); } catch(e){}
+  }, false);
 
   // ---------- Universe ticket link ----------
   const DEFAULT_UNIVERSE_URL = 'https://www.universe.com/events/southern-star-festival-tickets-RH9MZ2';
@@ -812,7 +840,8 @@
 
     const performers = (data.lineup || []).filter(l => l && l.name && !isTba(l.name)).map(l => {
       const sid = spotifyId(l.spotify);
-      return { '@type':'MusicGroup', name:l.name, sameAs: sid ? 'https://open.spotify.com/artist/' + sid : undefined };
+      const img = l.image ? (/^https?:/i.test(l.image) ? l.image : new URL(l.image, pageUrl).href) : undefined;
+      return { '@type':'MusicGroup', name:l.name, description: l.note || undefined, image: img, sameAs: sid ? 'https://open.spotify.com/artist/' + sid : undefined };
     });
 
     const organizerName = (seo.organizerName || '').trim() ||
@@ -939,6 +968,14 @@
     text('scheduleTitle', site.scheduleTitle);
     text('ticketsKicker', site.ticketsKicker);
     text('ticketsTitle', site.ticketsTitle);
+    // Google-readable FAQ (questions and answers from the FAQ section)
+    const faqs = (data.faq || []).filter(f => f && f.q && f.a);
+    let fld = document.getElementById('faqStructuredData');
+    if(faqs.length){
+      if(!fld){ fld = document.createElement('script'); fld.type = 'application/ld+json'; fld.id = 'faqStructuredData'; document.head.appendChild(fld); }
+      fld.textContent = JSON.stringify({ '@context':'https://schema.org', '@type':'FAQPage',
+        mainEntity: faqs.map(f => ({ '@type':'Question', name: f.q, acceptedAnswer: { '@type':'Answer', text: f.a } })) });
+    } else if(fld){ fld.remove(); }
     text('faqKicker', site.faqKicker);
     text('faqTitle', site.faqTitle);
 
