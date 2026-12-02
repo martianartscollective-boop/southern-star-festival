@@ -3,7 +3,7 @@
     "siteIcon": "/images/site-icon.png",
     "coverImage": "",
     "heroLogo": "/images/southern-star-festival-poster-social-1080x1350.jpeg",
-    "heroAnimation": "fadeUp",
+    "heroAnimation": "flipIn",
     "typography": {
       "titleFont": "Lobster",
       "titleSize": 100,
