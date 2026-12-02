@@ -327,8 +327,12 @@
   },
   "faq": [
     {
-      "q": "When and where is Southern Star Festival?",
-      "a": "Saturday, May 8, 2027 at Southern Star Farms, 480 Mill Rd, Maxwell, TX 78656. Gates open at 12:00 PM and the event wraps up at 11:00 PM."
+      "q": "Is there parking?",
+      "a": "There will be free on-site parking!"
+    },
+    {
+      "q": "What should I bring?",
+      "a": "A chair or blanket for the lawn seating, and a valid ID for check-in. Your tickets are emailed as QR codes, so just show your phone at the gate."
     },
     {
       "q": "Can I bring my own cooler or drinks?",
@@ -337,22 +341,6 @@
     {
       "q": "Are pets allowed?",
       "a": "Of course! Bring the paw-friends. You're completely responsible for cleaning, feeding, and making sure they're safe!"
-    },
-    {
-      "q": "Is there parking?",
-      "a": "There will be free on-site parking!"
-    },
-    {
-      "q": "Are kids allowed?",
-      "a": "Yes! Kids 12 and under get in free with a paying adult, and there's a kids' area with games and shade near the stage."
-    },
-    {
-      "q": "What should I bring?",
-      "a": "A chair or blanket for the lawn seating, and a valid ID for check-in. Your tickets are emailed as QR codes, so just show your phone at the gate."
-    },
-    {
-      "q": "When is the BBQ tasting?",
-      "a": "BBQ tasting runs from 12:00 PM to 4:00 PM, or until supplies run out."
     }
   ],
   "socials": [
