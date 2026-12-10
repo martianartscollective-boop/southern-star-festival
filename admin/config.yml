@@ -40,9 +40,19 @@ collections:
                   - {label: "Fade Up", value: "fadeUp"}
                   - {label: "Slide In From Left", value: "slideLeft"}
                   - {label: "Flip In", value: "flipIn"}
+                  - {label: "Drop & Bounce", value: "dropBounce"}
+                  - {label: "Swinging Saloon Sign", value: "swingIn"}
+                  - {label: "Blur Into Focus", value: "blurIn"}
+                  - {label: "Rubber Stamp", value: "stamp"}
+                  - {label: "Sunrise Reveal", value: "sunrise"}
+                  - {label: "★ Neon Sign Flicker", value: "neon"}
+                  - {label: "★ Glitch", value: "glitch"}
+                  - {label: "★ Puzzle Pieces", value: "puzzle"}
+                  - {label: "★ Sliced Strips", value: "slices"}
+                  - {label: "★ Tile Flip Wave", value: "tileFlip"}
                   - {label: "None (no animation)", value: "none"}
                 default: "pop"
-                hint: "How the logo animates in when someone loads the homepage."
+                hint: "How the logo animates in when someone loads the homepage. The ★ ones are the modern, flashier styles."
 
               - label: "Animation Speed (seconds)"
                 name: "heroAnimationSeconds"
